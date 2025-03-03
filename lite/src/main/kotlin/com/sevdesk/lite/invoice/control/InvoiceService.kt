@@ -3,11 +3,14 @@ package com.sevdesk.lite.invoice.control
 import com.sevdesk.lite.invoice.entity.Invoice
 import com.sevdesk.lite.invoice.value.InvoiceStatus
 import org.springframework.stereotype.Service
+import java.time.Clock
+import java.time.LocalDate
 import java.time.OffsetDateTime
 
 @Service
 class InvoiceService(
     private val invoiceRepository: InvoiceRepository,
+    private val clock: Clock,
 ) {
     fun getAllInvoices(): List<Invoice> {
         return invoiceRepository.findAll().toList()
@@ -18,7 +21,13 @@ class InvoiceService(
     }
 
     fun saveInvoice(invoice: Invoice): Invoice {
-        invoice.creationDate = OffsetDateTime.now()
+        if (!invoice.dueDate!!.isBefore(clock)) {
+            throw IllegalArgumentException("Invoice due date must be in the future")
+        }
+
+        invoice.creationDate = OffsetDateTime.now(clock)
+        invoice.status = InvoiceStatus.OPEN
+
         return invoiceRepository.save(invoice)
     }
 
@@ -29,4 +38,6 @@ class InvoiceService(
 
         return invoiceRepository.save(invoice)
     }
+
+    private fun LocalDate.isBefore(clock: Clock) = isBefore(OffsetDateTime.now(clock).toLocalDate())
 }

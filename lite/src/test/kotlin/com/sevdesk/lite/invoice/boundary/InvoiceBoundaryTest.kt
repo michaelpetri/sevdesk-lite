@@ -2,6 +2,7 @@ package com.sevdesk.lite.invoice.boundary
 
 import com.sevdesk.lite.invoice.control.InvoiceRepository
 import com.sevdesk.lite.invoice.control.InvoiceService
+import com.sevdesk.lite.invoice.entity.Customer
 import com.sevdesk.lite.invoice.entity.Invoice
 import com.sevdesk.lite.invoice.value.InvoiceStatus
 import org.junit.jupiter.api.Test
@@ -36,7 +37,7 @@ class InvoiceBoundaryTest(
 
     @Test
     fun `should return all invoices`() {
-        val invoices =
+        whenever(invoiceService.getAllInvoices()).thenReturn(
             listOf(
                 Invoice(
                     id = 1,
@@ -47,6 +48,12 @@ class InvoiceBoundaryTest(
                     quantity = BigDecimal(10),
                     priceNet = BigDecimal(100),
                     priceGross = BigDecimal(119),
+                    customer =
+                    Customer(
+                        id = 1,
+                        givenname = "John",
+                        surname = "Doe",
+                    ),
                 ),
                 Invoice(
                     id = 2,
@@ -57,10 +64,15 @@ class InvoiceBoundaryTest(
                     quantity = BigDecimal(5),
                     priceNet = BigDecimal(50),
                     priceGross = BigDecimal(59.5),
+                    customer =
+                    Customer(
+                        id = 2,
+                        givenname = "John",
+                        surname = "Wick",
+                    ),
                 ),
             )
-
-        whenever(invoiceService.getAllInvoices()).thenReturn(invoices)
+        )
 
         mockMvc.get("/invoices").andExpect {
             status { isOk() }
@@ -84,6 +96,12 @@ class InvoiceBoundaryTest(
                 quantity = BigDecimal(10),
                 priceNet = BigDecimal(100),
                 priceGross = BigDecimal(119),
+                customer =
+                    Customer(
+                        id = 1,
+                        givenname = "John",
+                        surname = "Doe",
+                    ),
             ),
         )
 
@@ -92,7 +110,13 @@ class InvoiceBoundaryTest(
                 status { isOk() }
                 content { contentType(MediaType.APPLICATION_JSON) }
                 jsonPath("$.id") { value(1) }
-                jsonPath("$.status") { value("OPEN") }
+                jsonPath("$.dueDate") { value("${LocalDate.now()}") }
+                jsonPath("$.invoiceNumber") { value("INV-001") }
+                jsonPath("$.quantity") { value("10") }
+                jsonPath("$.priceNet") { value("100") }
+                jsonPath("$.priceGross") { value("119") }
+                jsonPath("$.customer.givenName") { value("John") }
+                jsonPath("$.customer.surname") { value("Doe") }
             }
 
         verify(invoiceService, times(1)).getInvoice(1)
@@ -100,7 +124,9 @@ class InvoiceBoundaryTest(
 
     @Test
     fun `should add a new invoice`() {
-        whenever(invoiceService.saveInvoice(any())).thenReturn(
+        whenever(
+            invoiceService.saveInvoice(any()),
+        ).thenReturn(
             Invoice(
                 id = 3,
                 status = InvoiceStatus.OPEN,
@@ -110,6 +136,12 @@ class InvoiceBoundaryTest(
                 quantity = BigDecimal(15),
                 priceNet = BigDecimal(150),
                 priceGross = BigDecimal(178.5),
+                customer =
+                    Customer(
+                        id = 1,
+                        givenname = "John",
+                        surname = "Doe",
+                    ),
             ),
         )
 
@@ -118,24 +150,38 @@ class InvoiceBoundaryTest(
             content =
                 """
                 {
-                    "status": "OPEN",
                     "dueDate": "${LocalDate.now()}",
                     "invoiceNumber": "INV-003",
                     "quantity": 15,
                     "priceNet": 150,
-                    "priceGross": 178.5
+                    "priceGross": 178.5,
+                    "customer": {
+                        "givenName": "John",
+                        "surname": "Doe"
+                    }
                 }
                 """.trimIndent()
         }.andExpect {
             status { isOk() }
             content { contentType(MediaType.APPLICATION_JSON) }
             jsonPath("$.id") { value(3) }
+            jsonPath("$.dueDate") { value("${LocalDate.now()}") }
             jsonPath("$.invoiceNumber") { value("INV-003") }
+            jsonPath("$.quantity") { value("15") }
+            jsonPath("$.priceNet") { value("150") }
+            jsonPath("$.priceGross") { value("178.5") }
+            jsonPath("$.customer.givenName") { value("John") }
+            jsonPath("$.customer.surname") { value("Doe") }
         }
 
         verify(invoiceService, times(1)).saveInvoice(
             argThat {
-                this.status == InvoiceStatus.OPEN && this.invoiceNumber == "INV-003"
+                id == null &&
+                    status == null &&
+                    invoiceNumber == "INV-003" &&
+                    quantity?.toFloat() == 15f &&
+                    priceNet?.toFloat() == 150f &&
+                    priceGross?.toFloat() == 178.5f
             },
         )
     }
@@ -165,6 +211,12 @@ class InvoiceBoundaryTest(
                 quantity = BigDecimal(10),
                 priceNet = BigDecimal(100),
                 priceGross = BigDecimal(119),
+                customer =
+                    Customer(
+                        id = 1,
+                        givenname = "John",
+                        surname = "Doe",
+                    ),
             )
 
         val paidInvoice = invoice.apply { status = InvoiceStatus.PAID }

@@ -6,6 +6,7 @@ import org.springframework.context.annotation.Bean
 import org.springframework.http.HttpMethod
 import org.springframework.web.servlet.config.annotation.CorsRegistry
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer
+import java.time.Clock
 
 @SpringBootApplication
 class LiteApplication {
@@ -26,6 +27,9 @@ class LiteApplication {
             }
         }
     }
+
+    @Bean
+    fun clock(): Clock = Clock.systemUTC()
 }
 
 fun main(args: Array<String>) {

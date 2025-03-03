@@ -6,8 +6,8 @@ import io.kotlintest.shouldBe
 import io.kotlintest.shouldNotBe
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
-import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest
 import org.springframework.boot.test.autoconfigure.jdbc.AutoConfigureTestDatabase
+import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest
 import org.springframework.jdbc.core.JdbcTemplate
 import org.springframework.test.annotation.DirtiesContext
 import java.math.BigDecimal
@@ -24,20 +24,20 @@ class InvoiceIntegrationTest(
     @Autowired val db: JdbcTemplate,
     @Autowired val invoices: InvoiceRepository,
 ) {
-
     @Test
     fun `should save invoice to database`() {
-        val savedInvoice = invoices.save(
-            Invoice(
-                status = InvoiceStatus.OPEN,
-                creationDate = OffsetDateTime.parse("2025-03-03T13:37:00+02:00"),
-                dueDate = LocalDate.parse("2025-03-10"),
-                invoiceNumber = "INV-004",
-                quantity = BigDecimal(5),
-                priceNet = BigDecimal(50),
-                priceGross = BigDecimal(59.5)
+        val savedInvoice =
+            invoices.save(
+                Invoice(
+                    status = InvoiceStatus.OPEN,
+                    creationDate = OffsetDateTime.parse("2025-03-03T13:37:00+02:00"),
+                    dueDate = LocalDate.parse("2025-03-10"),
+                    invoiceNumber = "INV-004",
+                    quantity = BigDecimal(5),
+                    priceNet = BigDecimal(50),
+                    priceGross = BigDecimal(59.5),
+                ),
             )
-        )
 
         savedInvoice.id shouldNotBe null
 
@@ -53,19 +53,20 @@ class InvoiceIntegrationTest(
 
     @Test
     fun `should find invoice by id`() {
-        val invoiceId = db.update(
-            """
+        val invoiceId =
+            db.update(
+                """
             INSERT INTO INVOICES (status, creation_date, due_date, invoice_number, quantity, price_net, price_gross)
             VALUES (?, ?, ?, ?, ?, ?, ?)
             """,
-            InvoiceStatus.OPEN.name,
-            Timestamp.valueOf("2025-03-03 13:37:00"),
-            Date.valueOf(LocalDate.parse("2025-03-10")),
-            "INV-005",
-            BigDecimal(10),
-            BigDecimal(100),
-            BigDecimal(119)
-        )
+                InvoiceStatus.OPEN.name,
+                Timestamp.valueOf("2025-03-03 13:37:00"),
+                Date.valueOf(LocalDate.parse("2025-03-10")),
+                "INV-005",
+                BigDecimal(10),
+                BigDecimal(100),
+                BigDecimal(119),
+            )
 
         val foundInvoice = invoices.findById(invoiceId.toLong()).get()
 
@@ -91,7 +92,7 @@ class InvoiceIntegrationTest(
             "INV-006",
             BigDecimal(10),
             BigDecimal(100),
-            BigDecimal(119)
+            BigDecimal(119),
         )
         db.update(
             """
@@ -104,7 +105,7 @@ class InvoiceIntegrationTest(
             "INV-007",
             BigDecimal(10),
             BigDecimal(100),
-            BigDecimal(119)
+            BigDecimal(119),
         )
 
         val foundInvoices = invoices.findAll()
@@ -125,7 +126,7 @@ class InvoiceIntegrationTest(
             "INV-008",
             BigDecimal(10),
             BigDecimal(100),
-            BigDecimal(119)
+            BigDecimal(119),
         )
         db.update(
             """
@@ -139,7 +140,7 @@ class InvoiceIntegrationTest(
             BigDecimal(10),
             BigDecimal(100),
             BigDecimal(119),
-            true
+            true,
         )
 
         val foundInvoices = invoices.findAll()
@@ -149,20 +150,21 @@ class InvoiceIntegrationTest(
 
     @Test
     fun `should soft delete invoice in database`() {
-        val invoiceId = db.update(
-            """
+        val invoiceId =
+            db.update(
+                """
             INSERT INTO INVOICES (
                 status, creation_date, due_date, invoice_number, quantity, price_net, price_gross
             ) VALUES (?, ?, ?, ?, ?, ?, ?)
             """,
-            InvoiceStatus.OPEN.name,
-            Timestamp.valueOf("2025-03-03 13:37:00"),
-            Date.valueOf(LocalDate.parse("2025-03-10")),
-            "INV-010",
-            BigDecimal(10),
-            BigDecimal(100),
-            BigDecimal(119),
-        )
+                InvoiceStatus.OPEN.name,
+                Timestamp.valueOf("2025-03-03 13:37:00"),
+                Date.valueOf(LocalDate.parse("2025-03-10")),
+                "INV-010",
+                BigDecimal(10),
+                BigDecimal(100),
+                BigDecimal(119),
+            )
 
         invoices.deleteById(invoiceId.toLong())
 

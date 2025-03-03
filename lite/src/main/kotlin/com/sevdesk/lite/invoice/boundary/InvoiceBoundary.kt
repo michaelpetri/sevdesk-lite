@@ -1,7 +1,10 @@
 package com.sevdesk.lite.invoice.boundary
 
+import com.sevdesk.lite.invoice.boundary.dto.CreateInvoiceRequest
+import com.sevdesk.lite.invoice.boundary.dto.InvoiceResponse
 import com.sevdesk.lite.invoice.control.InvoiceRepository
 import com.sevdesk.lite.invoice.control.InvoiceService
+import com.sevdesk.lite.invoice.entity.Customer
 import com.sevdesk.lite.invoice.entity.Invoice
 import org.springframework.data.domain.Pageable
 import org.springframework.http.HttpStatus
@@ -25,35 +28,49 @@ class InvoiceBoundary(
     private val invoiceService: InvoiceService,
 ) {
     @GetMapping
-    fun getAllInvoices(page: Pageable = Pageable.unpaged()): List<Invoice> {
-        return invoiceService.getAllInvoices()
-    }
+    fun getAllInvoices(page: Pageable = Pageable.unpaged()) =
+        invoiceService.getAllInvoices().map {
+            InvoiceResponse.fromEntity(it)
+        }
 
     @GetMapping("/{id}")
     fun getInvoice(
         @PathVariable("id") id: Long,
-    ): Invoice {
-        return invoiceService.getInvoice(id)
-    }
+    ) = InvoiceResponse.fromEntity(
+        invoiceService.getInvoice(id),
+    )
 
     @PostMapping(consumes = [MediaType.APPLICATION_JSON_VALUE])
     fun addInvoice(
-        @RequestBody invoice: Invoice,
-    ): Invoice {
-        return invoiceService.saveInvoice(invoice)
-    }
+        @RequestBody request: CreateInvoiceRequest,
+    ) = InvoiceResponse.fromEntity(
+        invoiceService.saveInvoice(
+            Invoice(
+                dueDate = request.dueDate,
+                invoiceNumber = request.invoiceNumber,
+                quantity = request.quantity,
+                priceNet = request.priceNet,
+                priceGross = request.priceGross,
+                customer =
+                    Customer(
+                        surname = request.customer.surname,
+                        givenname = request.customer.givenName,
+                    ),
+            ),
+        ),
+    )
 
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.ACCEPTED)
     fun deleteInvoice(
         @PathVariable("id") id: Long,
-    ) {
-        invoiceRepository.deleteById(id)
-    }
+    ): Unit = invoiceRepository.deleteById(id)
 
     @PatchMapping("/{id}/pay")
     @ResponseStatus(HttpStatus.OK)
     fun pay(
         @PathVariable("id") id: Long,
-    ) = invoiceService.pay(id)
+    ) = InvoiceResponse.fromEntity(
+        invoiceService.pay(id),
+    )
 }
