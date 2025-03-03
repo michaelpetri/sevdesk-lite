@@ -9,15 +9,13 @@ import javax.persistence.Table
 
 @Entity
 @Table(name = "CUSTOMERS")
-class Customer {
+class Customer(
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id", nullable = false)
-    var id: Long? = null
-
+    var id: Long? = null,
     @Column(name = "givenname")
-    var givenname: String? = null
-
+    var givenname: String? = null,
     @Column(name = "surname")
-    var surname: String? = null
-}
+    var surname: String? = null,
+)

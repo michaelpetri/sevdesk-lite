@@ -14,33 +14,25 @@ import javax.persistence.Table
 
 @Entity
 @Table(name = "INVOICES")
-class Invoice {
+class Invoice(
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id", nullable = false)
-    var id: Long? = null
-
+    var id: Long? = null,
     @Column(name = "status", length = 50)
-    var status: String? = null
-
+    var status: String? = null,
     @Column(name = "creation_date")
-    var creationDate: OffsetDateTime? = null
-
+    var creationDate: OffsetDateTime? = null,
     @Column(name = "due_date")
-    var dueDate: LocalDate? = null
-
+    var dueDate: LocalDate? = null,
     @Column(name = "invoice_number")
-    var invoiceNumber: String? = null
-
+    var invoiceNumber: String? = null,
     @Column(name = "quantity")
-    var quantity: BigDecimal? = null
-
+    var quantity: BigDecimal? = null,
     @Column(name = "price_net")
-    var priceNet: BigDecimal? = null
-
+    var priceNet: BigDecimal? = null,
     @Column(name = "price_gross")
-    var priceGross: BigDecimal? = null
-
+    var priceGross: BigDecimal? = null,
     @ManyToOne(cascade = [CascadeType.ALL])
-    var customer: Customer? = null
-}
+    var customer: Customer? = null,
+)
