@@ -3,6 +3,7 @@ package com.sevdesk.lite.invoice.boundary
 import com.sevdesk.lite.invoice.control.InvoiceRepository
 import com.sevdesk.lite.invoice.control.InvoiceService
 import com.sevdesk.lite.invoice.entity.Invoice
+import com.sevdesk.lite.invoice.value.InvoiceStatus
 import org.junit.jupiter.api.Test
 import org.mockito.kotlin.any
 import org.mockito.kotlin.argThat
@@ -17,6 +18,7 @@ import org.springframework.http.MediaType
 import org.springframework.test.web.servlet.MockMvc
 import org.springframework.test.web.servlet.delete
 import org.springframework.test.web.servlet.get
+import org.springframework.test.web.servlet.patch
 import org.springframework.test.web.servlet.post
 import java.math.BigDecimal
 import java.time.LocalDate
@@ -38,7 +40,7 @@ class InvoiceBoundaryTest(
             listOf(
                 Invoice(
                     id = 1,
-                    status = "OPEN",
+                    status = InvoiceStatus.OPEN,
                     creationDate = OffsetDateTime.now(),
                     dueDate = LocalDate.now(),
                     invoiceNumber = "INV-001",
@@ -48,7 +50,7 @@ class InvoiceBoundaryTest(
                 ),
                 Invoice(
                     id = 2,
-                    status = "PAID",
+                    status = InvoiceStatus.PAID,
                     creationDate = OffsetDateTime.now(),
                     dueDate = LocalDate.now(),
                     invoiceNumber = "INV-002",
@@ -75,7 +77,7 @@ class InvoiceBoundaryTest(
         whenever(invoiceService.getInvoice(1)).thenReturn(
             Invoice(
                 id = 1,
-                status = "OPEN",
+                status = InvoiceStatus.OPEN,
                 creationDate = OffsetDateTime.now(),
                 dueDate = LocalDate.now(),
                 invoiceNumber = "INV-001",
@@ -101,7 +103,7 @@ class InvoiceBoundaryTest(
         whenever(invoiceService.saveInvoice(any())).thenReturn(
             Invoice(
                 id = 3,
-                status = "OPEN",
+                status = InvoiceStatus.OPEN,
                 creationDate = OffsetDateTime.now(),
                 dueDate = LocalDate.now(),
                 invoiceNumber = "INV-003",
@@ -133,7 +135,7 @@ class InvoiceBoundaryTest(
 
         verify(invoiceService, times(1)).saveInvoice(
             argThat {
-                this.status == "OPEN" && this.invoiceNumber == "INV-003"
+                this.status == InvoiceStatus.OPEN && this.invoiceNumber == "INV-003"
             },
         )
     }
@@ -148,5 +150,38 @@ class InvoiceBoundaryTest(
             }
 
         verify(invoiceRepository, times(1)).deleteById(1)
+    }
+
+    @Test
+    fun `should mark invoice as paid`() {
+        // Arrange
+        val invoice =
+            Invoice(
+                id = 1,
+                status = InvoiceStatus.OPEN,
+                creationDate = OffsetDateTime.now(),
+                dueDate = LocalDate.now(),
+                invoiceNumber = "INV-001",
+                quantity = BigDecimal(10),
+                priceNet = BigDecimal(100),
+                priceGross = BigDecimal(119),
+            )
+
+        val paidInvoice = invoice.apply { status = InvoiceStatus.PAID }
+
+        whenever(invoiceService.pay(1)).thenReturn(paidInvoice)
+
+        // Act & Assert
+        mockMvc.patch("/invoices/1/pay") {
+            contentType = MediaType.APPLICATION_JSON
+            accept = MediaType.APPLICATION_JSON
+        }.andExpect {
+            status { isOk() }
+            content { contentType(MediaType.APPLICATION_JSON) }
+            jsonPath("$.id") { value(1) }
+            jsonPath("$.status") { value("PAID") }
+        }
+
+        verify(invoiceService, times(1)).pay(1)
     }
 }

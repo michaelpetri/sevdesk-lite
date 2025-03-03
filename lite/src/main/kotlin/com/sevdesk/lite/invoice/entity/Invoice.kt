@@ -1,11 +1,14 @@
 package com.sevdesk.lite.invoice.entity
 
+import com.sevdesk.lite.invoice.value.InvoiceStatus
 import java.math.BigDecimal
 import java.time.LocalDate
 import java.time.OffsetDateTime
 import javax.persistence.CascadeType
 import javax.persistence.Column
 import javax.persistence.Entity
+import javax.persistence.EnumType
+import javax.persistence.Enumerated
 import javax.persistence.GeneratedValue
 import javax.persistence.GenerationType
 import javax.persistence.Id
@@ -19,8 +22,9 @@ class Invoice(
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id", nullable = false)
     var id: Long? = null,
+    @Enumerated(EnumType.STRING)
     @Column(name = "status", length = 50)
-    var status: String? = null,
+    var status: InvoiceStatus? = null,
     @Column(name = "creation_date")
     var creationDate: OffsetDateTime? = null,
     @Column(name = "due_date")
