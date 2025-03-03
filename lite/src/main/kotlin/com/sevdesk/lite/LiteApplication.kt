@@ -9,7 +9,6 @@ import org.springframework.web.servlet.config.annotation.WebMvcConfigurer
 
 @SpringBootApplication
 class LiteApplication {
-
     @Bean
     fun corsConfigurer(): WebMvcConfigurer? {
         return object : WebMvcConfigurer {
@@ -22,7 +21,7 @@ class LiteApplication {
                         HttpMethod.POST.name,
                         HttpMethod.PUT.name,
                         HttpMethod.DELETE.name,
-                        HttpMethod.PATCH.name
+                        HttpMethod.PATCH.name,
                     )
             }
         }

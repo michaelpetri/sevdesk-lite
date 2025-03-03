@@ -10,10 +10,9 @@ import org.springframework.web.bind.annotation.RestController
 @RequestMapping("/users")
 @Validated
 class UserBoundary {
-
     @GetMapping("/{id}")
     fun getAllInvoices(
-        @PathVariable("id") id: Int
+        @PathVariable("id") id: Int,
     ): List<String> {
         if (id == 5) {
             return listOf("USER", "ADMIN")

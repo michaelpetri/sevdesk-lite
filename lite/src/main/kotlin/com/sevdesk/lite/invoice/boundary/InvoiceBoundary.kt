@@ -21,26 +21,23 @@ import org.springframework.web.bind.annotation.RestController
 @Validated
 class InvoiceBoundary(
     private val invoiceRepository: InvoiceRepository,
-    private val invoiceService: InvoiceService
+    private val invoiceService: InvoiceService,
 ) {
-
     @GetMapping
-    fun getAllInvoices(
-        page: Pageable = Pageable.unpaged()
-    ): List<Invoice> {
+    fun getAllInvoices(page: Pageable = Pageable.unpaged()): List<Invoice> {
         return invoiceService.getAllInvoices()
     }
 
     @GetMapping("/{id}")
     fun getInvoice(
-        @PathVariable("id") id: Long
+        @PathVariable("id") id: Long,
     ): Invoice {
         return invoiceService.getInvoice(id)
     }
 
     @PostMapping(consumes = [MediaType.APPLICATION_JSON_VALUE])
     fun addInvoice(
-        @RequestBody invoice: Invoice
+        @RequestBody invoice: Invoice,
     ): Invoice {
         return invoiceService.saveInvoice(invoice)
     }
@@ -48,7 +45,7 @@ class InvoiceBoundary(
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.ACCEPTED)
     fun deleteInvoice(
-        @PathVariable("id") id: Long
+        @PathVariable("id") id: Long,
     ) {
         invoiceRepository.deleteById(id)
     }

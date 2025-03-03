@@ -6,9 +6,8 @@ import java.time.OffsetDateTime
 
 @Service
 class InvoiceService(
-    private val invoiceRepository: InvoiceRepository
+    private val invoiceRepository: InvoiceRepository,
 ) {
-
     fun getAllInvoices(): List<Invoice> {
         return invoiceRepository.findAll().toList()
     }
@@ -17,9 +16,7 @@ class InvoiceService(
         return invoiceRepository.findById(id).orElseGet { null }
     }
 
-    fun saveInvoice(
-        invoice: Invoice
-    ): Invoice {
+    fun saveInvoice(invoice: Invoice): Invoice {
         invoice.creationDate = OffsetDateTime.now()
         return invoiceRepository.save(invoice)
     }

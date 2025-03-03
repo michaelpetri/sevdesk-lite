@@ -5,7 +5,6 @@ import org.springframework.boot.test.context.SpringBootTest
 
 @SpringBootTest
 class LiteApplicationTests {
-
     @Test
     fun contextLoads() {
     }
