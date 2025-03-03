@@ -49,11 +49,11 @@ class InvoiceBoundaryTest(
                     priceNet = BigDecimal(100),
                     priceGross = BigDecimal(119),
                     customer =
-                    Customer(
-                        id = 1,
-                        givenname = "John",
-                        surname = "Doe",
-                    ),
+                        Customer(
+                            id = 1,
+                            givenname = "John",
+                            surname = "Doe",
+                        ),
                 ),
                 Invoice(
                     id = 2,
@@ -65,13 +65,13 @@ class InvoiceBoundaryTest(
                     priceNet = BigDecimal(50),
                     priceGross = BigDecimal(59.5),
                     customer =
-                    Customer(
-                        id = 2,
-                        givenname = "John",
-                        surname = "Wick",
-                    ),
+                        Customer(
+                            id = 2,
+                            givenname = "John",
+                            surname = "Wick",
+                        ),
                 ),
-            )
+            ),
         )
 
         mockMvc.get("/invoices").andExpect {
@@ -187,15 +187,15 @@ class InvoiceBoundaryTest(
     }
 
     @Test
-    fun `should delete an invoice by id`() {
-        doNothing().whenever(invoiceRepository).deleteById(1)
+    fun `should soft-delete an invoice by id`() {
+        doNothing().whenever(invoiceRepository).softDeleteById(1)
 
         mockMvc.delete("/invoices/1")
             .andExpect {
                 status { isAccepted() }
             }
 
-        verify(invoiceRepository, times(1)).deleteById(1)
+        verify(invoiceRepository, times(1)).softDeleteById(1)
     }
 
     @Test

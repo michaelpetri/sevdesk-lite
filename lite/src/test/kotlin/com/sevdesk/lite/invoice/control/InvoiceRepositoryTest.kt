@@ -166,7 +166,7 @@ class InvoiceIntegrationTest(
                 BigDecimal(119),
             )
 
-        invoices.deleteById(invoiceId.toLong())
+        invoices.softDeleteById(invoiceId.toLong())
 
         val row = db.queryForMap("SELECT * FROM INVOICES WHERE id = ?", invoiceId)
         row["is_deleted"] shouldBe true

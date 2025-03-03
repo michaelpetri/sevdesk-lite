@@ -64,7 +64,7 @@ class InvoiceBoundary(
     @ResponseStatus(HttpStatus.ACCEPTED)
     fun deleteInvoice(
         @PathVariable("id") id: Long,
-    ): Unit = invoiceRepository.deleteById(id)
+    ): Unit = invoiceRepository.softDeleteById(id)
 
     @PatchMapping("/{id}/pay")
     @ResponseStatus(HttpStatus.OK)

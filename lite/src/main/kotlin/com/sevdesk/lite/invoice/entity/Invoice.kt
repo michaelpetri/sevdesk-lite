@@ -1,8 +1,6 @@
 package com.sevdesk.lite.invoice.entity
 
 import com.sevdesk.lite.invoice.value.InvoiceStatus
-import org.hibernate.annotations.SQLDelete
-import org.hibernate.annotations.Where
 import java.math.BigDecimal
 import java.time.LocalDate
 import java.time.OffsetDateTime
@@ -19,8 +17,6 @@ import javax.persistence.Table
 
 @Entity
 @Table(name = "INVOICES")
-@SQLDelete(sql = "UPDATE INVOICES SET is_deleted = true WHERE id=?")
-@Where(clause = "is_deleted=false")
 class Invoice(
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
