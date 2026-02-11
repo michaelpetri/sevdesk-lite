@@ -19,7 +19,7 @@
     "@tabler/icons": "^1.114.0",
     "@types/axios": "^0.14.0",
     "@types/react-router-dom": "^5.3.3",
-    "axios": "^1.2.3",
+    "axios": "^1.13.5",
     "clsx": "^1.2.1",
     "dayjs": "^1.11.6",
     "localforage": "^1.10.0",
